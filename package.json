@@ -1,0 +1,10 @@
+{
+  "name": "SmoSchema",
+  "version": "1.0.0",
+  "author": "Aaron Newman aarondnewman@gmail.com",
+  "dependencies": {
+    "ajv": "^8.18.0",
+    "jsonschema": "^1.5.0",
+    "typescript": "^6.0.2"
+  }
+}
