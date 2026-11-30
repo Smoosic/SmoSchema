@@ -71,7 +71,7 @@
                   ],
                   "noteType": "r",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -138,7 +138,7 @@
                   ],
                   "stemTicks": 1024,
                   "beamBeats": 3072,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -316,7 +316,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -600,7 +600,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -1371,7 +1371,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -1982,7 +1982,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2043,7 +2043,7 @@
                   ],
                   "noteType": "r",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2107,7 +2107,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2230,7 +2230,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2291,7 +2291,7 @@
                   ],
                   "noteType": "r",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2355,7 +2355,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2478,7 +2478,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2539,7 +2539,7 @@
                   ],
                   "noteType": "r",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2603,7 +2603,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2726,7 +2726,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2787,7 +2787,7 @@
                   ],
                   "noteType": "r",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -2851,7 +2851,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3041,7 +3041,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3064,7 +3064,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3087,7 +3087,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3110,7 +3110,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3133,8 +3133,8 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
-                  "beamState": 2,
+                  "flagState": "up",
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3174,7 +3174,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3197,7 +3197,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3220,7 +3220,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3243,8 +3243,8 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "flagState": 1,
-                  "beamState": 2,
+                  "flagState": "up",
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3266,7 +3266,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3288,7 +3288,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -3304,7 +3304,7 @@
                       "octave": 5
                     }
                   ],
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4244,7 +4244,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4266,7 +4266,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4288,7 +4288,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4310,7 +4310,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4332,7 +4332,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4354,7 +4354,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4376,7 +4376,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -4398,7 +4398,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "flagState": 2,
+                  "flagState": "down",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -5422,7 +5422,7 @@
                     }
                   ],
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -5898,7 +5898,7 @@
           ],
           "modifiers": [
             {
-              "barline": 2,
+              "barline": "endBar",
               "ctor": "SmoBarline"
             }
           ]
@@ -5943,8 +5943,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "cp1y": 45,
           "cp2y": 45,
           "ctor": "SmoSlur"
@@ -5965,8 +5965,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -5984,7 +5984,7 @@
             "tick": 4,
             "pitches": []
           },
-          "position": 1,
+          "position": "HEAD",
           "invert": true,
           "ctor": "SmoSlur"
         },
@@ -6004,8 +6004,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -6024,8 +6024,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -6045,8 +6045,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -6066,8 +6066,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -6156,8 +6156,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         }
       ],
@@ -6243,7 +6243,7 @@
                   "clef": "bass",
                   "stemTicks": 1024,
                   "beamBeats": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6310,7 +6310,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6399,7 +6399,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6507,7 +6507,7 @@
                   "noteType": "r",
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6574,7 +6574,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6663,7 +6663,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6774,7 +6774,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6867,7 +6867,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -6978,7 +6978,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7325,7 +7325,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7436,7 +7436,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7503,7 +7503,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 2048,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7526,7 +7526,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 2048,
-                  "flagState": 1,
+                  "flagState": "up",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [
@@ -7574,7 +7574,7 @@
                   "noteType": "r",
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7641,7 +7641,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -7822,7 +7822,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -8114,7 +8114,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -8223,7 +8223,7 @@
                     }
                   ],
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -8396,7 +8396,7 @@
                   ],
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -9434,7 +9434,7 @@
                   ],
                   "clef": "bass",
                   "stemTicks": 2048,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -10045,7 +10045,7 @@
                   "noteType": "r",
                   "clef": "bass",
                   "stemTicks": 1024,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -10115,7 +10115,7 @@
                   "clef": "bass",
                   "stemTicks": 1024,
                   "beamBeats": 3072,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -10962,7 +10962,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -11055,7 +11055,7 @@
                   "clef": "bass",
                   "stemTicks": 2048,
                   "beamBeats": 8192,
-                  "beamState": 2,
+                  "beamState": "end",
                   "textModifiers": [],
                   "graceNotes": [],
                   "articulations": [],
@@ -11642,7 +11642,7 @@
           ],
           "modifiers": [
             {
-              "barline": 2,
+              "barline": "endBar",
               "ctor": "SmoBarline"
             }
           ]
@@ -11689,8 +11689,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "cp1y": 45,
           "cp2y": 45,
           "ctor": "SmoSlur"
@@ -11711,8 +11711,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11731,8 +11731,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11751,8 +11751,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11772,8 +11772,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11795,8 +11795,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11833,8 +11833,8 @@
           },
           "xOffset": 0,
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11853,8 +11853,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         },
         {
@@ -11873,8 +11873,8 @@
             "pitches": []
           },
           "yOffset": 10,
-          "position": 1,
-          "position_end": 1,
+          "position": "HEAD",
+          "position_end": "HEAD",
           "ctor": "SmoSlur"
         }
       ],
@@ -11907,26 +11907,24 @@
     {
       "textBlocks": [
         {
-          "position": 4,
+          "position": "RIGHT",
           "text": {
             "x": 450,
             "y": 142,
             "text": "15 Inventions à 2 voix.",
             "fontInfo": {
-              "size": 24,
               "family": "Source Serif Pro",
-              "style": "normal",
+              "size": 24,
               "weight": "normal",
-              "pointSize": 24
+              "style": "normal"
             },
-            "classes": "score-text auto3276 auto1875 auto1874 auto1873 auto7616 auto65353 auto1996 auto10872 auto1391930 auto1392633 auto7525 auto8228 auto7510 auto9871 auto2340 auto4066 auto84506 auto92504 auto397229 auto442159 auto2336 auto716334 auto718419 smo34349 smo36006 smo34198 smo35855 smo35525 smo37224",
             "scaleX": 1,
             "scaleY": 1,
             "ctor": "SmoScoreText"
           }
         }
       ],
-      "pagination": 1,
+      "pagination": "EVERY",
       "ctor": "SmoTextGroup",
       "attrs": {
         "id": "auto718420",
@@ -11936,38 +11934,34 @@
     {
       "textBlocks": [
         {
-          "position": 2,
+          "position": "BELOW",
           "text": {
-            "x": 1055.3413208007814,
-            "y": 94.0898252563477,
+            "x": 1055,
+            "y": 94,
             "text": "JS Bach",
             "fontInfo": {
-              "size": 16,
               "family": "Merriweather",
-              "style": "normal",
+              "size": 16,
               "weight": "normal",
-              "pointSize": 16
+              "style": "normal"
             },
-            "classes": "score-text auto177204 auto1875 auto10874 auto1391932 auto1392635 auto7527 auto8230 auto7512 auto9873 auto2342 auto4068 auto84508 auto92506 auto397231 auto442161 auto2338 auto716336 auto718421 smo34351 smo36008 smo34200 smo35857 smo35527 smo37226",
             "scaleX": 1,
             "scaleY": 1,
             "ctor": "SmoScoreText"
           }
         },
         {
-          "position": 2,
+          "position": "BELOW",
           "text": {
-            "x": 1055.3413208007814,
-            "y": 94.0898252563477,
+            "x": 1055,
+            "y": 94,
             "text": "Page ### of @@@",
             "fontInfo": {
-              "size": 16,
               "family": "Merriweather",
-              "style": "normal",
+              "size": 16,
               "weight": "normal",
-              "pointSize": 16
+              "style": "normal"
             },
-            "classes": "score-text auto177204 auto235769 auto1876 auto10875 auto1391933 auto1392636 auto7528 auto8231 auto7513 auto9874 auto2343 auto4069 auto84509 auto92507 auto397232 auto442162 auto2339 auto716337 auto718422 smo34352 smo36009 smo34201 smo35858 smo35528 smo37227",
             "scaleX": 1,
             "scaleY": 1,
             "ctor": "SmoScoreText"
@@ -11975,7 +11969,7 @@
         }
       ],
       "spacing": 10,
-      "pagination": 1,
+      "pagination": "EVERY",
       "ctor": "SmoTextGroup",
       "attrs": {
         "id": "auto718423",
@@ -11985,7 +11979,7 @@
   ],
   "systemGroups": [
     {
-      "leftConnector": 0,
+      "leftConnector": "brace",
       "text": "",
       "shortText": "",
       "endSelector": {
@@ -11999,28 +11993,28 @@
     "fonts": [
       {
         "name": "engraving",
-        "purpose": 1,
+        "purpose": "ENGRAVING",
         "family": "Leland",
         "size": 1,
         "custom": false
       },
       {
         "name": "score",
-        "purpose": 2,
+        "purpose": "SCORE",
         "family": "Merriweather",
         "size": 14,
         "custom": false
       },
       {
         "name": "chords",
-        "purpose": 3,
+        "purpose": "CHORDS",
         "family": "Roboto Slab",
         "size": 14,
         "custom": false
       },
       {
         "name": "lyrics",
-        "purpose": 4,
+        "purpose": "LYRICS",
         "family": "Merriweather",
         "size": 12,
         "custom": false
@@ -12045,6 +12039,8 @@
       "autoScrollPlayback": true,
       "transposingScore": false,
       "showPartNames": false,
+      "autosaveInterval": 10,
+      "autosaveCount": 10,
       "horizontalDisplay": false
     }
   },
