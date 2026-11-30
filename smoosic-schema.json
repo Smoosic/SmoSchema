@@ -1,1826 +1,922 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aarondavidnewman.github.io/Smoosic/tools/smoosic-schema.json",
-  "$title": "Serialization of Musical Objects",
+  "$id": "https://smoosic.github.io/SmoSchema/smoosic-schema.json",
+  "title": "Serialization of Musical Objects",
+  "description": "A score saved by Smoosic: the uncompressed document, as in a .smz file's score.json or a 'Validation' .json file.  Properties with a default may be left out.  Enumerations are names.  Coordinates and offsets are whole numbers; font sizes, scales, page sizes and margins may have fractions.  Each definition under $defs can also be used on its own, for a measure or note copied from a score.",
   "type": "object",
   "properties": {
-    "metadata": {
-      "$ref": "#/definitions/scoreModifierSchema/ScoreMetadata"
-    },
+    "metadata": { "$ref": "#/$defs/ScoreMetadata" },
     "staves": {
+      "description": "the staves of the score, top to bottom",
       "type": "array",
-      "items": {
-        "$ref": "#/definitions/SmoSystemStaff"
-      }
+      "items": { "$ref": "#/$defs/SmoSystemStaff" }
     },
     "textGroups": {
+      "description": "text that belongs to the score rather than to a note: titles, headers, footers",
       "type": "array",
-      "items": {
-        "$ref": "#/definitions/scoreTextSchema/SmoTextGroup"
-      }
+      "items": { "$ref": "#/$defs/SmoTextGroup" }
     },
     "systemGroups": {
+      "description": "groupings of staves, with their brackets and braces",
       "type": "array",
-      "items": {
-        "$ref": "#/definitions/scoreModifierSchema/SmoSystemGroup"
-      }
+      "items": { "$ref": "#/$defs/SmoSystemGroup" }
     },
-    "audioSettings": {
-      "$ref": "#/definitions/scoreModifierSchema/SmoAudioPlayerSettings"
-    },
-    "layoutManager": {
-      "$ref": "#/definitions/scoreLayoutSchema/SmoLayoutManager"
-    },
+    "audioSettings": { "$ref": "#/$defs/SmoAudioPlayerSettings" },
+    "layoutManager": { "$ref": "#/$defs/SmoLayoutManager" },
     "measureFormats": {
+      "description": "formats of the measures that don't use the default format",
       "type": "array",
-      "items": {
-        "$ref": "#/definitions/scoreModifierSchema/SmoFormattingManager"
-      }
+      "items": { "$ref": "#/$defs/SmoMeasureFormat" }
     },
-    "columnAttributeMap": {
-      "$rer": "#/definitions/scoreModifierSchema/ColumnParameters"
-    }
+    "columnAttributeMap": { "$ref": "#/$defs/ColumnParameters" }
   },
-  "definitions": {
-    "commonSchema": {
-      "$comment": "utility objects for description of musical objects",
-      "stringMap": {
-        "$comment": "create a string-string map, often used for measure to measure maps",
-        "type": "object",
-        "additionalProperties": {
-          "type": "string"
-        }
-      },
-      "SmoAttrs": {
-        "description": "describes the id of an object instance",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          }
-        },
-        "$required": [
-          "id"
-        ]
-      },
-      "Ticks": {
-        "description": "a tuple that describes a duration of time (as in, of a rest or pitch).  4096/1 is 1/4 note",
-        "properties": {
-          "numerator": {
-            "type": "number",
-            "default": 4096
-          },
-          "denominator": {
-            "type": "number",
-            "default": 1
-          },
-          "remainder": {
-            "type": "integer",
-            "default": 0
-          }
-        }
-      },
-      "Pitch": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "default": "c"
-          },
-          "accidental": {
-            "type": "string",
-            "default": "n"
-          },
-          "octave": {
-            "type": "integer",
-            "default": 4
-          },
-          "cautionary": {
-            "type": "boolean",
-            "default": false
-          },
-          "forced": {
-            "type": "boolean",
-            "default": false
-          }
-        }
-      },
-      "FontInfo": {
-        "description": "description for a font.  Purpose can be used descriptively, e.g. lyrics or time signature",
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "family": {
-            "type": "string"
-          },
-          "size": {
-            "type": "number",
-            "default": 12
-          },
-          "purpose": {
-            "type": "number"
-          },
-          "style": {
-            "type": "string",
-            "default": "normal"
-          },
-          "weight": {
-            "type": "string",
-            "default": "normal"
-          }
-        }
-      },
-      "SmoSelector": {
-        "description": "a tuple that describes a location in a score: stave, measure, and optionally voice, note (tick) and pitch indices",
-        "$comment": "tick here refers to an index of the note, and not the number of ticks.  This is maybe unfortunate",
-        "type": "object",
-        "properties": {
-          "staff": {
-            "type": "integer"
-          },
-          "measure": {
-            "type": "integer"
-          },
-          "tick": {
-            "type": "integer"
-          },
-          "pitches": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        },
-        "required": [
-          "staff",
-          "measure"
-        ]
-      }
-    },
-    "noteModifierSchema": {
-      "$comment": "objects that modify a single note in a score",
-      "SmoClefChange": {
-        "description": "change the clef mid-measure",
-        "type": "object",
-        "properties": {
-          "ctor": {
-            "const": "SmoClefChange"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "clef": {
-            "type": "string",
-            "default": "treble"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoGraceNote": {
-        "type": "object",
-        "properties": {
-          "ctor": {
-            "const": "SmoGraceNote"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "ticks": {
-            "$ref": "#/definitions/commonSchema/Ticks"
-          },
-          "pitches": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/commonSchema/Pitch"
-            }
-          },
-          "flagState": {
-            "$comment": "default is auto-stem direction",
-            "type": "number",
-            "default": 0
-          },
-          "noteType": {
-            "type": "string",
-            "default": "n"
-          },
-          "beamBeats": {
-            "type": "integer",
-            "default": 4096
-          },
-          "endBeam": {
-            "type": "boolean",
-            "default": false
-          },
-          "slash": {
-            "type": "boolean",
-            "default": false
-          },
-          "clef": {
-            "type": "string",
-            "default": "treble"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoArpeggio": {
-        "description": "indicate an arpeggio decoration on a note",
-        "type": "object",
-        "properties": {
-          "ctor": {
-            "const": "SmoArpeggio"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "typecode": {
-            "type": "integer",
-            "default": 0
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoMicrotone": {
-        "description": "since microtones serve many purposes, they are treated more like ornaments than accidentals",
-        "type": "object",
-        "properties": {
-          "ctor": {
-            "const": "SmoMicrotone"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "tone": {
-            "type": "string",
-            "default": "flat25sz"
-          },
-          "typecode": {
-            "pitch": "number",
-            "default": 0
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoOrnament": {
-        "type": "object",
-        "examples": [
-          "mordent",
-          "mordentInverted",
-          "turn",
-          "turnInverted",
-          "trill",
-          "upprall",
-          "prallup",
-          "pralldown",
-          "upmordent",
-          "downmordent",
-          "lineprall",
-          "prallprall",
-          "scoop",
-          "fall_short",
-          "dropLong",
-          "doit",
-          "doitLong",
-          "flip",
-          "smear"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoOrnament"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "position": {
-            "type": "string",
-            "default": "above"
-          },
-          "offset": {
-            "type": "string",
-            "default": "on"
-          },
-          "ornament": {
-            "type": "string",
-            "default": "mordent"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoArticulation": {
-        "type": "object",
-        "examples": [
-          "accent",
-          "staccato",
-          "marcato",
-          "tenuto",
-          "upStroke",
-          "downStroke",
-          "pizzicato",
-          "fermata"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoArticulation"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "position": {
-            "type": "string",
-            "default": "above"
-          },
-          "offset": {
-            "type": "string",
-            "default": "on"
-          },
-          "articulation": {
-            "type": "string",
-            "default": "accent"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoDynamicText": {
-        "type": "object",
-        "examples": [
-          "pp",
-          "p",
-          "mp",
-          "mf",
-          "f",
-          "ff",
-          "sfz"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoDynamicText"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "xOffset": {
-            "type": "number",
-            "default": 0
-          },
-          "yOffsetLine": {
-            "type": "number",
-            "default": 11
-          },
-          "yOffsetPixels": {
-            "type": "number",
-            "default": 0
-          },
-          "fontSize": {
-            "type": "integer",
-            "default": 30
-          },
-          "text": {
-            "type": "string",
-            "default": "mp"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      },
-      "SmoLyric": {
-        "type": "object",
-        "description": "used for lyrics, chord changes, and other text annotations that apply at the note level",
-        "properties": {
-          "ctor": {
-            "const": "SmoLyric"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "fontInfo": {
-            "$ref": "#/definitions/commonSchema/FontInfo"
-          },
-          "classes": {
-            "type": "string",
-            "default": ""
-          },
-          "translateX": {
-            "type": "integer",
-            "default": 0
-          },
-          "translateY": {
-            "type": "integer",
-            "default": 0
-          },
-          "verse": {
-            "type": "integer",
-            "default": 0
-          },
-          "adjustNoteWidthLyric": {
-            "type": "boolean",
-            "default": true
-          },
-          "adjustNoteWidthChord": {
-            "type": "boolean",
-            "default": false
-          },
-          "fill": {
-            "type": "string",
-            "default": ""
-          },
-          "parser": {
-            "type": "integer",
-            "default": 0
-          },
-          "text": {
-            "type": "string",
-            "default": "\\xa0"
-          }
-        },
-        "required": [
-          "ctor"
-        ]
-      }
-    },
-    "SmoNote": {
+  "$defs": {
+    "SmoAttrs": {
+      "description": "identifies an object instance",
       "type": "object",
-      "description": "a note represents pitches (or rest) that occur at a certain time in the score",
       "properties": {
-        "ctor": {
-          "const": "SmoNote"
-        },
-        "attrs": {
-          "$ref": "#/definitions/commonSchema/SmoAttrs"
-        },
-        "ticks": {
-          "$ref": "#/definitions/commonSchema/Ticks"
-        },
-        "pitches": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/commonSchema/Pitch"
-          }
-        },
-        "flagState": {
-          "$comment": "default is auto-stem direction",
-          "type": "number",
-          "default": 0
-        },
-        "noteType": {
+        "id": { "type": "string" },
+        "type": { "description": "the class name", "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "IndexMap": {
+      "$comment": "JSON object keys are strings; these maps are keyed by a measure index",
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" }
+    },
+    "IntegerMap": {
+      "description": "measure index to a whole number",
+      "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+      "additionalProperties": { "type": "integer" }
+    },
+    "Ticks": {
+      "description": "a duration: numerator / denominator + remainder ticks.  4096 ticks is a quarter note.  Notes in tuplets can have fractional ticks",
+      "type": "object",
+      "properties": {
+        "numerator": { "type": "number", "default": 4096 },
+        "denominator": { "type": "integer", "minimum": 1, "default": 1 },
+        "remainder": { "type": "number", "default": 0 }
+      }
+    },
+    "PitchLetter": {
+      "enum": ["a", "b", "c", "d", "e", "f", "g"]
+    },
+    "Pitch": {
+      "type": "object",
+      "properties": {
+        "letter": { "$ref": "#/$defs/PitchLetter", "default": "c" },
+        "accidental": {
+          "description": "n, b, #, bb, ## (or empty for none)",
           "type": "string",
           "default": "n"
         },
-        "isCue": {
-          "description": "indicates the note should be displayed in a smaller size, and not played",
-          "type": "boolean",
-          "default": "false"
-        },
-        "noteHead": {
-          "type": "string",
-          "default": ""
-        },
-        "beamBeats": {
-          "description": "when beaming mode is auto, this determines how many ticks get a beam",
-          "type": "integer",
-          "default": 4096
-        },
-        "endBeam": {
-          "type": "boolean",
-          "default": false
-        },
-        "hidden": {
-          "description": "indicates the note takes up ticks, but is not displayed",
-          "description": "often useful for piano parts where there are voices that don't persist the measure",
-          "type": "boolean",
-          "default": false
-        },
-        "clef": {
-          "type": "string",
-          "default": "treble"
-        },
-        "tupletId": {
-          "$comment": "reference to attribute ID a tuplet, if applicable",
-          "type": "string"
-        },
-        "textModifiers": {
-          "type": "array",
-          "items": {
-            "anyOf": [{
-                "$ref": "#/definitions/noteModifierSchema/SmoDynamicText"
-              }, {
-                "$ref": "#/definitions/noteModifierSchema/SmoLyric"
-              }
-            ]
-          }
-        },
-        "articulations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/noteModifierSchema/SmoArticulation"
-          }
-        },
-        "ornaments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/noteModifierSchema/SmoOrnament"
-          }
-        },
-        "graceNotes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/noteModifierSchema/SmoGraceNote"
-          }
-        },
-        "microtones": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/noteModifierSchema/SmoMicrotone"
-          }
-        }
+        "octave": { "type": "integer", "default": 4 },
+        "cautionary": { "description": "show a courtesy accidental", "type": "boolean", "default": false },
+        "forced": { "description": "always show the accidental", "type": "boolean", "default": false },
+        "role": { "type": "string" }
       },
-      "required": [
-        "ctor"
-      ]
+      "required": ["letter", "octave"]
     },
-    "measureModifierSchema": {
-      "description": "many modifiers affect an entire system, and some (volta) have a range of measures.",
-      "description": "and therefore could have been staffModifiers",
-      "SmoMeasureFormat": {
-        "description": "change to default visual formatting within a measure or column of measures",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoMeasureFormat"
-          },
-          "customStretch": {
-            "description": "in pixels, add to the space we reserve for a measure",
-            "type": "number",
-            "default": 0
-          },
-          "proportionality": {
-            "description": "proportionality constant, higher numbers make shorter notes more 'clustered'",
-            "type": "number"
-          },
-          "autoJustify": {
-            "description": "turn off vertical justification for this measure/system",
-            "type": "boolean",
-            "default": false
-          },
-          "systemBreak": {
-            "description": "line break system before this measure",
-            "type": "boolean",
-            "default": false
-          },
-          "pageBreak": {
-            "description": "break page before this measure",
-            "type": "boolean",
-            "default": false
-          },
-          "restBreak": {
-            "description": "force break of a multi-measure rest in parts",
-            "type": "boolean",
-            "default": false
-          },
-          "skipMeasureCount": {
-            "description": "skip measure count, if system measure count is set for the score",
-            "type": "boolean",
-            "default": false
-          },
-          "padLeft": {
-            "description": "pixels of left padding before starting this measure",
-            "type": "number",
-            "default": 0
-          },
-          "padAllInSystem": {
-            "description": "indicates left padding applies to system",
-            "type": "boolean",
-            "default": false
-          }
-        }
-      },
-      "SmoBarlineEnum": {
-        "enum": [
-          "singleBar",
-          "doubleBar",
-          "endBar",
-          "startRepeat",
-          "endRepeat",
-          "noBar"
-        ]
-      },
-      "SmoBarlinePosition": {
-        "enum": [
-          "start",
-          "end"
-        ]
-      },
-      "SmoBarline": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoBarline"
-          },
-          "position": {
-            "type": "number",
-            "default": 0
-          }
-        },
-        "barline": {
-          "position": {
-            "type": "number",
-            "default": 0
-          }
-        }
-      },
-      "SmoRepeatSymbolEnum": {
-        "enum": [
-          "None",
-          "Coda",
-          "Segno",
-          "Dc",
-          "ToCoda",
-          "DcAlCoda",
-          "DcAlFine",
-          "Ds",
-          "DsAlCoda",
-          "DsAlFine",
-          "Fine"
-        ]
-      },
-      "SmoRepeatSymbol": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoRepeatSymbol"
-          },
-          "position": {
-            "type": "number",
-            "default": 0
-          }
-        },
-        "barline": {
-          "symbol": {
-            "type": "number",
-            "default": 0
-          }
-        }
-      },
-      "SmoVolta": {
-        "$comment": "first, second ending, etc.",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoVolta"
-          },
-          "startBar": {
-            "type": "number",
-            "default": 0
-          },
-          "endBar": {
-            "type": "number",
-            "default": 0
-          },
-          "xOffsetStart": {
-            "type": "number",
-            "default": 0
-          },
-          "xOffsetEnd": {
-            "type": "number",
-            "default": 0
-          },
-          "yOffset": {
-            "type": "number",
-            "default": 0
-          },
-          "number": {
-            "type": "number",
-            "default": 0
-          }
-        }
-      },
-      "HorizontalJustificationEnum": {
-        "enum": [
-          "left",
-          "right",
-          "center",
-          "centerStem"
-        ]
-      },
-      "SmoMeasureTextPositionEnum": {
-        "enum": [
-          "above",
-          "below",
-          "left",
-          "right",
-          "none"
-        ]
-      },
-      "SmoMeasureText": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoMeasureText"
-          },
-          "position": {
-            "type": "number",
-            "default": 0
-          },
-          "fontInfo": {
-            "$ref": "#/definitions/commonSchema/FontInfo",
-            "default": 0
-          },
-          "text": {
-            "type": "string",
-            "default": 0
-          },
-          "adjustX": {
-            "type": "number",
-            "default": 0
-          },
-          "adjustY": {
-            "type": "number",
-            "default": 0
-          },
-          "number": {
-            "type": "number",
-            "justification": 0
-          }
-        }
-      },
-      "SmoRehearsalMarkCardinalityEnum": {
-        "enum": [
-          "capitals",
-          "lowerCase",
-          "numbers"
-        ]
-      },
-      "SmoRehearsalMark": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoRehearsalMark"
-          },
-          "symbol": {
-            "type": "string",
-            "default": "A"
-          },
-          "cardinality": {
-            "type": "number",
-            "default": 0
-          },
-          "increment": {
-            "type": "boolean",
-            "default": true
-          }
-        }
-      },
-      "SmoTempoModeEnum": {
-        "enum": [
-          "duration",
-          "text",
-          "custom"
-        ]
-      },
-      "SmoTempoText": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoTempoText"
-          },
-          "tempoMode": {
-            "type": "string",
-            "default": "duration"
-          },
-          "bpm": {
-            "type": "number",
-            "default": 120
-          },
-          "beatDuration": {
-            "type": "number",
-            "default": 4096
-          },
-          "tempoText": {
-            "type": "string",
-            "default": "allegro"
-          },
-          "customText": {
-            "type": "string",
-            "default": ""
-          },
-          "display": {
-            "type": "boolean",
-            "default": false
-          }
-        }
-      },
-      "TimeSignatureTime": {
-        "description": "the beats and durations of the time signature",
-        "type": "object",
-        "properties": {
-          "actualBeats": {
-            "type": "number",
-            "default": 4
-          },
-          "beatDuration": {
-            "type": "number",
-            "default": 4
-          }
-        }
-      },
-      "SmoTimeSignature": {
-        "description": 
-         "Time signatures contain duration information for a measure, and information about the display of the time signature.",         
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoTimeSignature"
-          },
-          "times": {
-            "description": "multiple time signatures for compound meters.",
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/measureModifierSchema/TimeSignatureTime"
-            }
-          },
-          "useSymbol": {
-            "type": "boolean",
-            "default": false
-          },
-          "displayString": {
-            "type": "string",
-            "default": ""
-          },
-          "display": {
-            "type": "boolean",
-            "default": true
-          },"compoundBeats": {
-            "type": "number",
-            "default": 0
-          }, "compoundDuration": {
-            "type": "number",
-            "default": 0
-          }
-        }
-      }
+    "Clef": {
+      "enum": ["treble", "bass", "tenor", "alto", "soprano", "percussion", "mezzo-soprano", "baritone-c", "baritone-f", "subbass", "french"]
     },
-    "tupletSchema": {
-      "description": "tuplets are containers of notes, like measures.  So they have their own place in the schema",
-      "SmoTupletNote": {
-        "description": "used as a reference to a note within a tuplet",
-        "ticks": {
-          "$ref": "#/definitions/commonSchema/Ticks"
-        },
-        "noteId": {
-          "type": "string"
-        },
-        "tupletId": {
-          "type": "string"
-        }
-      },
-      "SmoTuplet": {
-        "description": "triplet, etc.",
-        "type": "object",
-        "properties": {
-          "ctor": {
-            "const": "SmoTuplet"
-          },
-          "id": {
-            "type": "string"
-          },
-          "notes": {
-            "$comment": "measure contains both tuplets and notes, referenced via note ID and tuplet ID",
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/tupletSchema/SmoTupletNote"
-            }
-          },
-          "numNotes": {
-            "type": "number",
-            "default": 3
-          },
-          "stemTicks": {
-            "type": "number",
-            "default": 2048
-          },
-          "totalTicks": {
-            "type": "number",
-            "default": 4096
-          },
-          "durationMap": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "ratioed": {
-            "type": "boolean",
-            "default": false
-          },
-          "bracketed": {
-            "type": "boolean",
-            "default": true
-          },
-          "voice": {
-            "type": "number",
-            "default": 0
-          },
-          "startIndex": {
-            "type": "number",
-            "default": 0
-          }
-        }
-      }
-    },
-    "SmoVoice": {
-      "description": "A voice is just a container for notes.  A measure can contain multiple voices.",
+    "FontInfo": {
+      "description": "the font of a single text",
       "type": "object",
-      "required": [
-        "notes"
-      ],
       "properties": {
-        "notes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/SmoNote"
-          }
-        }
+        "family": { "type": "string" },
+        "size": { "description": "in points", "type": "number" },
+        "weight": { "description": "normal, bold, or a number as text", "type": "string", "default": "normal" },
+        "style": { "description": "normal or italic", "type": "string", "default": "normal" }
       }
     },
-    "SmoMeasure": {
-      "description": "All the information contained in a single measure of music",
+    "FontPurpose": {
+      "description": "a default font of the score, for one kind of text",
       "type": "object",
-      "required": [
-        "ctor"
-      ],
       "properties": {
-        "ctor": {
-          "const": "SmoMeasure"
+        "name": { "type": "string" },
+        "purpose": { "enum": ["ENGRAVING", "SCORE", "CHORDS", "LYRICS"] },
+        "family": { "type": "string" },
+        "size": { "type": "number" },
+        "custom": { "description": "the user changed it from the global default", "type": "boolean", "default": false }
+      }
+    },
+    "SmoSelector": {
+      "description": "a location in the score: staff and measure, and optionally voice, note (tick is the index of the note, not a duration) and pitch indexes",
+      "type": "object",
+      "properties": {
+        "staff": { "type": "integer" },
+        "measure": { "type": "integer" },
+        "voice": { "type": "integer", "default": 0 },
+        "tick": { "type": "integer", "default": -1 },
+        "pitches": { "type": "array", "items": { "type": "integer" } }
+      },
+      "required": ["staff", "measure"]
+    },
+    "MeasureNumber": {
+      "description": "where a measure is, and its number as shown.  All values start at 0",
+      "type": "object",
+      "properties": {
+        "measureIndex": { "description": "the measure's position in the staff", "type": "integer", "minimum": 0 },
+        "displayMeasure": { "description": "the number shown, after renumbering", "type": "integer" },
+        "systemIndex": { "description": "which measure of its system (line) it is", "type": "integer" },
+        "staffId": { "description": "which staff it is in", "type": "integer" }
+      },
+      "required": ["measureIndex"]
+    },
+
+    "ScoreMetadata": {
+      "description": "information about the score as a whole",
+      "type": "object",
+      "properties": {
+        "fonts": { "type": "array", "items": { "$ref": "#/$defs/FontPurpose" } },
+        "preferences": { "$ref": "#/$defs/SmoScorePreferences" },
+        "renumberingMap": { "$ref": "#/$defs/IntegerMap" },
+        "scoreInfo": { "$ref": "#/$defs/SmoScoreInfo" }
+      }
+    },
+    "SmoScoreInfo": {
+      "type": "object",
+      "properties": {
+        "name": { "description": "older name for the title", "type": "string" },
+        "title": { "type": "string" },
+        "subTitle": { "type": "string" },
+        "composer": { "type": "string" },
+        "copyright": { "type": "string" },
+        "version": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SmoScorePreferences": {
+      "description": "editor behavior for this score",
+      "type": "object",
+      "properties": {
+        "autoPlay": { "description": "play notes as they are entered", "type": "boolean", "default": true },
+        "autoAdvance": { "description": "move to the next note after entering one", "type": "boolean", "default": true },
+        "autoScrollPlayback": { "type": "boolean", "default": true },
+        "defaultDupleDuration": { "description": "beam group length in ticks for simple meters", "type": "integer", "default": 4096 },
+        "defaultTripleDuration": { "description": "beam group length in ticks for compound meters", "type": "integer", "default": 6144 },
+        "showPiano": { "type": "boolean", "default": false },
+        "hideEmptyLines": { "type": "boolean", "default": false },
+        "transposingScore": { "description": "show the parts in their transposed keys", "type": "boolean", "default": false },
+        "showPartNames": { "type": "boolean", "default": false },
+        "horizontalDisplay": { "description": "a score always opens in page mode, so Smoosic saves false", "type": "boolean", "default": false },
+        "autosaveInterval": { "description": "minutes between autosaves", "type": "integer", "minimum": 5, "maximum": 60, "default": 10 },
+        "autosaveCount": { "description": "number of autosaves to keep", "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
+      }
+    },
+    "SmoAudioPlayerSettings": {
+      "description": "global audio settings",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoAudioPlayerSettings" },
+        "playerType": { "enum": ["sampler", "synthesizer"], "default": "sampler" },
+        "waveform": { "enum": ["sine", "square", "sawtooth", "triangle", "custom"], "default": "sine" },
+        "reverbEnable": { "type": "boolean", "default": true },
+        "reverbDelay": { "type": "number", "default": 0.5 },
+        "reverbDecay": { "type": "number", "default": 2 }
+      }
+    },
+    "ColumnParameters": {
+      "description": "values that stay the same from one measure to the next until they change, keyed by the measure index where each change happens",
+      "type": "object",
+      "properties": {
+        "keySignature": {
+          "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+          "additionalProperties": { "type": "string" }
         },
         "timeSignature": {
-          "$ref": "#/definitions/measureModifierSchema/SmoTimeSignature"
-        },
-        "keySignature": {
-          "type": "string",
-          "default": "c"
-        },
-        "lines": {
-          "type": "number",
-          "default": 5
-        },
-        "clef": {
-          "type": "string",
-          "default": "treble"
+          "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+          "additionalProperties": { "$ref": "#/$defs/SmoTimeSignature" }
         },
         "tempo": {
-          "$ref": "#/definitions/measureModifierSchema/SmoTempoText"
+          "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+          "additionalProperties": { "$ref": "#/$defs/SmoTempo" }
         },
-        "format": {
-          "$ref": "#/definitions/measureModifierSchema/SmoTimeSignature"
-        },
-        "tuplets": {
+        "renumberingMap": { "$ref": "#/$defs/IntegerMap" }
+      }
+    },
+
+    "SmoGlobalLayout": {
+      "description": "page size and scaling, the same for every page",
+      "type": "object",
+      "properties": {
+        "svgScale": { "description": "size of the music on the page; smaller values make smaller notes", "type": "number", "default": 0.55 },
+        "zoomScale": { "description": "zoom level of the page on the screen", "type": "number", "default": 2 },
+        "noteSpacing": { "description": "relative space between notes", "type": "number", "default": 1 },
+        "pageWidth": { "description": "in pixels at 96 per inch; default is US letter", "type": "number", "default": 816 },
+        "pageHeight": { "description": "in pixels at 96 per inch; default is US letter", "type": "number", "default": 1056 },
+        "proportionality": { "description": "higher values cluster short notes more", "type": "number", "default": 5 },
+        "maxMeasureSystem": { "description": "most measures per system; 0 breaks systems by width", "type": "integer", "minimum": 0, "default": 0 },
+        "displayMode": { "description": "a score always opens in page mode, so Smoosic saves vertical", "enum": ["vertical", "horizontal"], "default": "vertical" }
+      }
+    },
+    "SmoPageLayout": {
+      "description": "the margins and gaps of one page, in pixels",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoPageLayout" },
+        "leftMargin": { "type": "number", "default": 30 },
+        "rightMargin": { "type": "number", "default": 30 },
+        "topMargin": { "type": "number", "default": 144 },
+        "bottomMargin": { "type": "number", "default": 72 },
+        "interGap": { "description": "space between systems", "type": "number", "default": 30 },
+        "intraGap": { "description": "space between staves in a system", "type": "number", "default": 10 }
+      }
+    },
+    "SmoLayoutManager": {
+      "description": "the page layout of the score or of a part",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoLayoutManager" },
+        "globalLayout": { "$ref": "#/$defs/SmoGlobalLayout" },
+        "pageLayouts": {
+          "description": "one entry per page; a page without an entry uses the last one",
           "type": "array",
-          "items": {
-            "$ref": "#/definitions/tupletSchema/SmoTuplet"
-          }
-        },
-        "voices": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/SmoVoice"
-          }
-        },
-        "repeatSymbol": {
-          "$comment": "indicates the measure contents are replaced with a repeat symbol",
-          "type": "boolean",
-          "default": false
-        },
-        "repeatCount": {
-          "$comment": "if repeatSymbol, indicates the number of measures",
-          "type": "number",
-          "default": 0
-        },
+          "items": { "$ref": "#/$defs/SmoPageLayout" }
+        }
+      },
+      "required": ["ctor"]
+    },
+    "SmoMeasureFormat": {
+      "description": "formatting of one measure, or the column of measures at its index",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoMeasureFormat" },
+        "customStretch": { "description": "pixels added to (or taken from) the measure's width", "type": "integer", "default": 0 },
+        "proportionality": { "description": "higher values cluster short notes more; 0 uses the score's value", "type": "number", "default": 0 },
+        "autoJustify": { "description": "justify the staves of this system vertically", "type": "boolean", "default": true },
+        "systemBreak": { "description": "start a new system with this measure", "type": "boolean", "default": false },
+        "pageBreak": { "description": "start a new page with this measure", "type": "boolean", "default": false },
+        "restBreak": { "description": "break a multimeasure rest in parts here", "type": "boolean", "default": false },
+        "forceRest": { "description": "treat the measure as a whole rest", "type": "boolean", "default": false },
+        "skipMeasureCount": { "description": "don't count this measure for measures per system", "type": "boolean", "default": false },
+        "padLeft": { "description": "pixels of space before the measure", "type": "integer", "default": 0 },
+        "padAllInSystem": { "description": "pad every staff in the column", "type": "boolean", "default": true },
+        "measureIndex": { "description": "the measure this format belongs to", "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "required": ["ctor"]
+    },
+
+    "SmoSystemGroup": {
+      "description": "a group of staves within the score, joined by a connector",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoSystemGroup" },
+        "leftConnector": { "$ref": "#/$defs/SystemGroupConnector", "default": "single" },
+        "rightConnector": { "$ref": "#/$defs/SystemGroupConnector", "default": "single" },
+        "mapType": { "enum": ["allMeasures", "range"], "default": "allMeasures" },
+        "text": { "type": "string" },
+        "shortText": { "type": "string" },
+        "justify": { "description": "justify the staves in the group together", "type": "boolean", "default": true },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" }
+      },
+      "required": ["ctor"]
+    },
+    "SystemGroupConnector": {
+      "enum": ["brace", "bracket", "single", "double"]
+    },
+    "TextGroupPosition": {
+      "enum": ["ABOVE", "BELOW", "LEFT", "RIGHT"]
+    },
+    "SmoTextGroup": {
+      "description": "one or more blocks of text placed together, such as a title or a page footer",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTextGroup" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "justification": { "enum": ["LEFT", "RIGHT", "CENTER"], "default": "LEFT" },
+        "relativePosition": { "$ref": "#/$defs/TextGroupPosition", "default": "RIGHT" },
+        "pagination": { "description": "which pages show the text", "enum": ["EVERY", "EVEN", "ODD", "ONCE", "SUBSEQUENT"], "default": "ONCE" },
+        "purpose": { "description": "what the text is for", "enum": ["NONE", "TITLE", "SUBTITLE", "COMPOSER", "COPYRIGHT", "PAGE", "PART", "DATE"], "default": "NONE" },
+        "spacing": { "description": "space between blocks", "type": "number", "default": 0 },
+        "attachToSelector": { "description": "older scores: the text belonged to a note", "type": "boolean", "default": false },
+        "selector": { "$ref": "#/$defs/SmoSelector" },
+        "musicXOffset": { "type": "integer", "default": 0 },
+        "musicYOffset": { "type": "integer", "default": 0 },
+        "textBlocks": { "type": "array", "items": { "$ref": "#/$defs/SmoTextBlock" } }
+      },
+      "required": ["ctor", "attrs", "textBlocks"]
+    },
+    "SmoTextBlock": {
+      "description": "a text in a text group, and where it goes relative to the one before",
+      "type": "object",
+      "properties": {
+        "text": { "$ref": "#/$defs/SmoScoreText" },
+        "position": { "$ref": "#/$defs/TextGroupPosition" }
+      },
+      "required": ["text", "position"]
+    },
+    "SmoScoreText": {
+      "description": "one line of text, in one font, at a point on the page",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoScoreText" },
+        "x": { "type": "integer", "default": 15 },
+        "y": { "type": "integer", "default": 15 },
+        "width": { "description": "usually 0: the size comes from the text and font", "type": "number", "default": 0 },
+        "height": { "description": "usually 0: the size comes from the text and font", "type": "number", "default": 0 },
+        "text": { "description": "### is replaced by the page number and @@@ by the number of pages", "type": "string", "default": "Text" },
+        "fontInfo": { "$ref": "#/$defs/FontInfo" },
+        "fill": { "type": "string", "default": "black" },
+        "classes": { "type": "string", "default": "score-text" },
+        "scaleX": { "type": "number", "default": 1 },
+        "scaleY": { "type": "number", "default": 1 }
+      },
+      "required": ["ctor"]
+    },
+
+    "SmoSystemStaff": {
+      "description": "a staff, all the way through the score",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoSystemStaff" },
+        "measures": { "type": "array", "items": { "$ref": "#/$defs/SmoMeasure" } },
         "modifiers": {
+          "description": "slurs, ties, hairpins and other markings that span notes",
           "type": "array",
-          "items": {
-            "anyOf": [{
-                "$ref": "#/definitions/measureModifierSchema/SmoRepeatSymbol"
-              }, {
-                "$ref": "#/definitions/measureModifierSchema/SmoBarline"
-              }, {
-                "$ref": "#/definitions/measureModifierSchema/SmoMeasureText"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "staffModifierSchema": {
-      "$comment": "Here start staff modifiers.",
-      "$comment": "All staff modifiers contain a range of the score that they apply to.",
-      "SmoInstrument": {
-        "description": "an instrument configuration for a part.  A single instrument is",
-        "description:": "active at any given time on a stave or part",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoInstrument"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "family": {
-            "type": "string"
-          },
-          "instrument": {
-            "type": "string"
-          },
-          "abbreviation": {
-            "type": "string"
-          },
-          "keyOffset": {
-            "type": "integer"
-          },
-          "midiInstrument": {
-            "type": "integer"
-          },
-          "midichannel": {
-            "type": "integer"
-          },
-          "midiport": {
-            "type": "integer"
-          },
-          "clef": {
-            "type": "string"
-          },
-          "mutes": {
-            "type": "string"
-          }
-        }
-      },
-      "SmoStaffTextBracket": {
-        "description": "a line of text that spans some measures",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoStaffTextBracket"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "position": {
-            "$comment": "-1 bottom, 1 top",
-            "type": "number",
-            "default": 0
-          },
-          "text": {
-            "type": "string",
-            "default": ""
-          },
-          "superscript": {
-            "type": "string",
-            "default": ""
-          }
-        }
-      },
-      "SmoStaffHairpin": {
-        "description": "crescendo, dimenuendo, etc",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoStaffHairpin"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "xOffsetLeft": {
-            "type": "number",
-            "default": -2
-          },
-          "xOffsetRight": {
-            "type": "number",
-            "default": 0
-          },
-          "yOffset": {
-            "type": "number",
-            "default": -50
-          },
-          "height": {
-            "type": "number",
-            "default": 10
-          },
-          "position": {
-            "type": "integer",
-            "default": 0
-          },
-          "hairpinType": {
-            "type": "integer",
-            "default": 0
-          }
-        }
-      },
-      "SmoSlur": {
-        "description": "A phrase curve between measures",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoSlur"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "spacing": {
-            "type": "number",
-            "default": 2
-          },
-          "thickness": {
-            "type": "number",
-            "default": 2
-          },
-          "xOffset": {
-            "type": "number",
-            "default": -2
-          },
-          "cp1x": {
-            "type": "number",
-            "default": -2
-          },
-          "cp1y": {
-            "type": "number",
-            "default": -2
-          },
-          "cp2x": {
-            "type": "number",
-            "default": -2
-          },
-          "cp2y": {
-            "type": "number",
-            "default": -2
-          },
-          "yOffset": {
-            "type": "number",
-            "default": -50
-          },
-          "position": {
-            "type": "integer",
-            "default": 0
-          },
-          "position_end": {
-            "type": "integer",
-            "default": 0
-          }
-        }
-      },
-      "SmoTieLine": {
-        "type": "object",
-        "required": [
-          "from",
-          "to"
-        ],
-        "properties": {
-          "from": {
-            "type": "number"
-          },
-          "to": {
-            "type": "number"
-          }
-        }
-      },
-      "SmoTie": {
-        "description": "A phrase curve between measures",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoTie"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "tie_spacing": {
-            "type": "number",
-            "default": 2
-          },
-          "cp1": {
-            "type": "number",
-            "default": -2
-          },
-          "cp2": {
-            "type": "number",
-            "default": -2
-          },
-          "first_x_shift": {
-            "type": "number"
-          },
-          "cp2y": {
-            "type": "number",
-            "default": -2
-          },
-          "yOffset": {
-            "type": "number",
-            "default": -50
-          },
-          "position": {
-            "type": "integer",
-            "default": 0
-          },
-          "position_end": {
-            "type": "integer",
-            "default": 0
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/staffModifierSchema/SmoTieLine"
-            }
-          }
-        }
-      }
-    },
-    "scoreLayoutSchema": {
-      "$comment": "SmoGlobalLayout, SmoPageLayout, and SmoLayoutManager are technically score modifiers.  But we have independent",
-      "$comment": "layouts for parts vs. the score, so we need to define these before we define parts",
-      "$comment": "the same thing can be said of score text classes",
-      "SmoGlobalLayout": {
-        "description": "layout describes the physical media on which the music is visually rendered.",
-        "type": "object",
-        "properties": {
-          "svgScale": {
-            "description": "This is the scaling of the music, independent of the container.  i.e., smaller value means smaller notes",
-            "type": "number",
-            "default": 0.55
-          },
-          "zoomScale": {
-            "description": "the scaling of the physical media (zoom level)",
-            "type": "number",
-            "default": 2.0
-          },
-          "noteSpacing": {
-            "$comment": "additional pixels reserved between notes",
-            "type": "number",
-            "default": 1
-          },
-          "pageWidth": {
-            "$comment": "default is US letter",
-            "type": "number",
-            "default": 816
-          },
-          "pageHeight": {
-            "$comment": "default is US letter",
-            "type": "number",
-            "default": 1056
-          },
-          "proportionality": {
-            "$comment": "formatting constant, higher makes short notes more clustered",
-            "type": "number",
-            "default": 5
-          },
-          "maxMeasureSystem": {
-            "$comment": "automatic system break.  0 means break is based on measure width",
-            "type": "number",
-            "default": 0
-          }
-        }
-      },
-      "SmoPageLayout": {
-        "$comment": "everything in pixels",
-        "type": "object",
-        "properties": {
-          "leftMargin": {
-            "type": "number",
-            "default": 30
-          },
-          "rightMargin": {
-            "type": "number",
-            "default": 30
-          },
-          "topMargin": {
-            "type": "number",
-            "default": 144
-          },
-          "bottomMargin": {
-            "type": "number",
-            "default": 72
-          },
-          "interGap": {
-            "$comment": "between systems",
-            "type": "number",
-            "default": 30
-          },
-          "intraGap": {
-            "$comment": "between staves in a system",
-            "type": "number",
-            "default": 10
-          }
-        }
-      },
-      "SmoLayoutManager": {
-        "description": "the overall physical layout of the music on the media",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoLayoutManager"
-          },
-          "globalLayout": {
-            "$ref": "#/definitions/scoreLayoutSchema/SmoGlobalLayout"
-          },
-          "pageLayout": {
-            "$ref": "#/definitions/scoreLayoutSchema/SmoPageLayout"
-          }
-        }
-      }
-    },
-    "scoreTextSchema": {
-      "$comment": "here start the score text classes.",
-      "description": "Score text necessarily is not associated with a musical element, e.g. page footers and headers",
-      "description": "They can be attached to a point in the score (SmoSelector) but not an individual note",
-      "description": "pagination settings",
-      "SmoScoreText": {
-        "description": "SmoScoreText is a single line of text, with a single font, at a point on a page.",
-        "description": "SmoScoreText instances are combined into a SmoTextGroup defined below",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoScoreText"
-          },
-          "x": {
-            "type": "number",
-            "default": 0
-          },
-          "y": {
-            "type": "number",
-            "default": 0
-          },
-          "width": {
-            "$comment": "this can usually be ignored, as it is determined by the bounding box and font",
-            "type": "number"
-          },
-          "height": {
-            "$comment": "this can usually be ignored, as it is determined by the bounding box and font",
-            "type": "number"
-          },
-          "fontInfo": {
-            "$ref": "#/definitions/commonSchema/FontInfo"
-          },
-          "fill": {
-            "type": "string"
-          },
-          "classes": {
-            "type": "string"
-          }
-        }
-      },
-      "SmoTextGroupPositionEnum": {
-        "$comment": "positions in a group for multiple SmoText instances",
-        "enum": [
-          "ABOVE",
-          "BELOW",
-          "LEFT",
-          "RIGHT"
-        ]
-      },
-      "SmoTextGroupPaginationEnum": {
-        "description": "for page-oriented text like title, footer etc",
-        "enum": [
-          "EVERY",
-          "EVEN",
-          "ODD",
-          "ONCE",
-          "SUBSEQUENT"
-        ]
-      },
-      "SmoTextBlock": {
-        "description": "a SmoScoreText in a SmoTextGroup",
-        "text": {
-          "$ref": "#/definitions/scoreTextSchema/SmoScoreText"
+          "items": { "$ref": "#/$defs/StaffModifier" }
         },
-        "position": {
-          "description": "one of SmoTextGroupPositionEnum",
-          "type": "number",
-          "default": 0
-        }
+        "measureInstrumentMap": {
+          "description": "the instrument from each measure index where it changes",
+          "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+          "additionalProperties": { "$ref": "#/$defs/SmoInstrument" }
+        },
+        "partInfo": { "$ref": "#/$defs/SmoPartInfo" },
+        "tabStaves": { "type": "array", "items": { "$ref": "#/$defs/SmoTabStave" } }
       },
-      "SmoTextGroup": {
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoTextGroup"
-          },
-          "attrs": {
-            "$ref": "#/definitions/commonSchema/SmoAttrs"
-          },
-          "justification": {
-            "type": "number",
-            "default": 0
-          },
-          "relativePosition": {
-            "type": "number",
-            "default": 0
-          },
-          "purpose": {
-            "description": "This can be used by applications to identify a text group as a certain role, e.g. title",
-            "type": "string"
-          },
-          "pagination": {
-            "type": "number",
-            "default": 0
-          },
-          "spacing": {
-            "description": "this is the spacing between text blocks",
-            "type": "number",
-            "default": 2
-          },
-          "attachToSelector": {
-            "description": "indicates the text group is attached to a musical element",
-            "type": "boolean"
-          },
-          "selector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "textBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/scoreTextSchema/SmoTextBlock"
-            }
-          }
-        }
-      }
+      "required": ["ctor", "measures"]
     },
     "SmoPartInfo": {
-      "description": "A part is a mini-score involving one or more staves.  Parts can have their own text and layout settings.",
-      "description": "a SmoSystemStaff will contain a part.  Parts split between staves should be the same for each stave, except for the ",
-      "description": "stavesBefore or stavesAfter field.",
+      "description": "a part is one staff, or two adjacent staves (stavesBefore, stavesAfter), with its own text, page layout and measure formatting",
       "type": "object",
-      "required": [
-        "ctor"
-      ],
       "properties": {
-        "ctor": {
-          "const": "SmoPartInfo"
-        },
-        "partName": {
-          "type": "string"
-        },
-        "partAbbreviation": {
-          "type": "string"
-        },
-        "layoutManager": {
-          "$ref": "#/definitions/scoreLayoutSchema/SmoLayoutManager"
-        },
-        "measureFormatting": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/scoreLayoutSchema/SmoLayoutManager"
-          }
-        },
-        "textGroups": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/scoreTextSchema/SmoTextGroup"
-          }
-        },
-        "stavesAfter": {
-          "type": "number"
-        },
-        "stavesBefore": {
-          "type": "number"
-        },
-        "preserveTextGroups": {
-          "description": "indicates part should use different text groups than the score.",
-          "description": " this is almost always what you want",
-          "description": "Smotocol doesn't specify how to share text between score and parts, but you could do it with 'Purpose'",
-          "type": "boolean",
-          "default": true
-        },
-        "cueInScore": {
-          "description": "indicates cue size in score, like in a concerto",
-          "type": "boolean",
-          "default": false
-        },
-        "midiDevice": {
-          "type": "string"
-        },
+        "ctor": { "const": "SmoPartInfo" },
+        "partName": { "type": "string" },
+        "partAbbreviation": { "type": "string" },
+        "stavesAfter": { "description": "1 if the part includes the next staff", "type": "integer", "minimum": 0, "default": 0 },
+        "stavesBefore": { "description": "1 if the part includes the previous staff", "type": "integer", "minimum": 0, "default": 0 },
+        "preserveTextGroups": { "description": "the part has its own text rather than the score's", "type": "boolean", "default": false },
+        "cueInScore": { "description": "show the part cue-sized in the score", "type": "boolean", "default": false },
+        "expandMultimeasureRests": { "description": "show each rest measure instead of a multimeasure rest", "type": "boolean", "default": false },
+        "midiDevice": { "type": "string" },
         "midiInstrument": {
           "type": "object",
           "properties": {
-            "channel": {
-              "type": "number"
-            },
-            "patch": {
-              "type": "number"
-            },
-            "volume": {
-              "type": "number"
-            },
-            "pan": {
-              "type": "number"
-            }
+            "channel": { "type": "integer" },
+            "program": { "type": "integer" },
+            "volume": { "type": "number" },
+            "pan": { "type": "number" }
           }
         },
-        "expandMultimeasureRests": {
-          "description": "if false, block rests are the default",
-          "type": "boolean"
-        }
-      }
+        "layoutManager": { "$ref": "#/$defs/SmoLayoutManager" },
+        "measureFormatting": {
+          "description": "formats of the part's measures that don't use the default, keyed by measure index",
+          "allOf": [{ "$ref": "#/$defs/IndexMap" }],
+          "additionalProperties": { "$ref": "#/$defs/SmoMeasureFormat" }
+        },
+        "textGroups": { "type": "array", "items": { "$ref": "#/$defs/SmoTextGroup" } }
+      },
+      "required": ["ctor"]
     },
-    "SmoSystemStaff": {
-      "description": "a measure container representing a stave in the system, throughout the score",
+    "SmoInstrument": {
+      "description": "the instrument of a staff from a measure on: its sound, clef and transposition",
       "type": "object",
-      "required": [
-        "ctor"
-      ],
       "properties": {
-        "ctor": {
-          "const": "SmoSystemStaff"
-        },
-        "staffId": {
-          "type": "integer"
-        },
-        "partInfo": {
-          "$ref": "#/definitions/SmoPartInfo"
-        },
-        "keySignatureMap": {
-          "$ref": "#/definitions/commonSchema/stringMap"
-        },
-        "measureInstrumentMap": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/staffModifierSchema/SmoInstrument"
-          }
-        },
-        "measures": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/SmoMeasure"
-          }
-        },
-        "textBrackets": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/staffModifierSchema/SmoStaffTextBracket"
-          }
-        },
-        "modifiers": {
-          "type": "array",
-          "items": {
-            "anyOf": [{
-                "$ref": "#/definitions/staffModifierSchema/SmoStaffHairpin"
-              }, {
-                "$ref": "#/definitions/staffModifierSchema/SmoSlur"
-              }, {
-                "$ref": "#/definitions/staffModifierSchema/SmoTie"
-              }
-            ]
-          }
-        }
-      }
+        "ctor": { "const": "SmoInstrument" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "instrumentName": { "type": "string" },
+        "abbreviation": { "type": "string" },
+        "family": { "type": "string", "default": "keyboard" },
+        "instrument": { "description": "the sample used to play it", "type": "string", "default": "piano" },
+        "clef": { "$ref": "#/$defs/Clef", "default": "treble" },
+        "keyOffset": { "description": "transposition in half steps; 2 is a B flat instrument", "type": "integer", "default": 0 },
+        "lines": { "description": "lines in the staff", "type": "integer", "minimum": 1, "default": 5 },
+        "midiInstrument": { "type": "integer", "default": 1 },
+        "midichannel": { "type": "integer", "default": 0 },
+        "midiport": { "type": "integer", "default": 0 },
+        "usePercussionNoteheads": { "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
     },
-    "scoreModifierSchema": {
-      "SmoScorePreferences": {
-        "$comment": "overrides for UI behavior",
-        "type": "object",
-        "properties": {
-          "autoPlay": {
-            "type": "boolean",
-            "default": "true"
-          },
-          "autoAdvance": {
-            "type": "boolean",
-            "default": "true"
-          },
-          "showPiano": {
-            "type": "boolean",
-            "default": "false"
-          },
-          "hideEmptyLines": {
-            "type": "boolean",
-            "default": "false"
-          },
-          "transposingScore": {
-            "type": "boolean",
-            "default": "false"
-          },
-          "defaultDupleDuration": {
-            "type": "integer",
-            "default": 4096
-          },
-          "defaultTripleDuration": {
-            "type": "integer",
-            "default": 6144
-          }
-        }
+    "SmoTabStave": {
+      "description": "a guitar tablature staff below the staff",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTabStave" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "spacing": { "description": "pixels between lines", "type": "number", "default": 13 },
+        "numLines": { "type": "integer", "minimum": 1, "default": 6 },
+        "showStems": { "type": "boolean", "default": true },
+        "allMeasures": { "description": "one tab staff for the whole score", "type": "boolean", "default": true },
+        "stringPitches": { "description": "the pitch of each string, highest first", "type": "array", "items": { "$ref": "#/$defs/Pitch" } }
       },
-      "SmoScoreInfo": {
-        "type": "object",
-        "required": [],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "subTitle": {
-            "type": "string"
-          },
-          "composer": {
-            "type": "string"
-          },
-          "copyright": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer"
-          }
-        }
+      "required": ["ctor"]
+    },
+
+    "StaffModifier": {
+      "description": "a staff modifier, by its class",
+      "type": "object",
+      "properties": {
+        "ctor": { "enum": ["SmoSlur", "SmoTie", "SmoStaffHairpin", "SmoStaffTextBracket", "SmoPedalMarking", "SmoTabTie"] }
       },
-      "ScoreMetadata": {
-        "type": "object",
-        "properties": {
-          "fonts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/commonSchema/FontInfo"
-            }
-          },
-          "preferences": {
-            "$ref": "#/definitions/scoreModifierSchema/SmoScorePreferences"
-          },
-          "renumberingMap": {
-            "$comment": "number to number map.  May also be serialized as strings",
-            "$ref": "#/definitions/commonSchema/stringMap"
-          },
-          "scoreInfo": {
-            "$ref": "#/definitions/scoreModifierSchema/SmoScoreInfo"
-          }
-        }
+      "required": ["ctor"],
+      "allOf": [
+        { "if": { "properties": { "ctor": { "const": "SmoSlur" } } }, "then": { "$ref": "#/$defs/SmoSlur" } },
+        { "if": { "properties": { "ctor": { "const": "SmoTie" } } }, "then": { "$ref": "#/$defs/SmoTie" } },
+        { "if": { "properties": { "ctor": { "const": "SmoStaffHairpin" } } }, "then": { "$ref": "#/$defs/SmoStaffHairpin" } },
+        { "if": { "properties": { "ctor": { "const": "SmoStaffTextBracket" } } }, "then": { "$ref": "#/$defs/SmoStaffTextBracket" } },
+        { "if": { "properties": { "ctor": { "const": "SmoPedalMarking" } } }, "then": { "$ref": "#/$defs/SmoPedalMarking" } },
+        { "if": { "properties": { "ctor": { "const": "SmoTabTie" } } }, "then": { "$ref": "#/$defs/SmoTabTie" } }
+      ]
+    },
+    "SmoSlur": {
+      "description": "a phrase curve from one note to another",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoSlur" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "spacing": { "description": "space between the notes and the curve", "type": "number", "default": 2 },
+        "thickness": { "type": "number", "default": 2 },
+        "xOffset": { "type": "integer", "default": 5 },
+        "yOffset": { "type": "integer", "default": 0 },
+        "position": { "description": "where the curve starts on the first note", "$ref": "#/$defs/SlurPosition", "default": "AUTO" },
+        "position_end": { "description": "where the curve ends on the last note", "$ref": "#/$defs/SlurPosition", "default": "AUTO" },
+        "orientation": { "description": "curve up, down, or by the stems", "enum": ["AUTO", "UP", "DOWN"], "default": "AUTO" },
+        "invert": { "description": "older scores: curve the other way", "type": "boolean" },
+        "cp1x": { "description": "first control point", "type": "integer", "default": 0 },
+        "cp1y": { "type": "integer", "default": 15 },
+        "cp2x": { "description": "second control point", "type": "integer", "default": 0 },
+        "cp2y": { "type": "integer", "default": 15 }
       },
-      "SmoFormattingManager": {
-        "description": "not really a class, but a map of measure formats to parts, persisted in the score",
-        "type": "object",
-        "properties": {
-          "partIndex": {
-            "type": "number"
-          },
-          "measureFormats": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/measureModifierSchema/SmoMeasureFormat"
-            }
-          }
-        }
-      },
-      "SmoAudioPlayerSettings": {
-        "description": "a very minimal configuration for global audio settings",
-        "type": "object",
-        "required": ["ctor"],
-        "properties": {
-          "ctor": {
-            "const": "SmoAudioPlayerSettings"
-          },
-          "playerType": {
-            "description": "either 'sampler' or 'string'",
-            "type": "string"
-          },
-          "reverbEnable": {
-            "type": "boolean"
-          },
-          "reverbDelay": {
-            "type": "number"
-          },
-          "reverbDecay": {
-            "type": "number"
-          }
-        }
-      },
-      "SmoSystemGroup": {
-        "description": "a grouping of staves within the full score.  Applications may format these vertically, and implement visual grouping",
-        "type": "object",
-        "required": [
-          "ctor"
-        ],
-        "properties": {
-          "ctor": {
-            "const": "SmoSystemGroup"
-          },
-          "leftConnector": {
-            "type": "number"
-          },
-          "rightConnector": {
-            "type": "number"
-          },
-          "justify": {
-            "description": "indicates whether to justify the staves in this group",
-            "type": "boolean"
-          },
-          "startSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          },
-          "endSelector": {
-            "$ref": "#/definitions/commonSchema/SmoSelector"
-          }
-        }
-      },
-      "ColumnParameters": {
-        "definition": "keep track of sparsely mapped measure and staff parameters for score serialization",
-        "type": "object",
-        "properties": {
-          "keySignature": {
-            "$ref": "#/definitions/commonSchema/stringMap"
-          },
-          "renumberingMap": {
-            "$ref": "#/definitions/commonSchema/stringMap"
-          },
-          "timeSignature": {
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SlurPosition": {
+      "enum": ["HEAD", "TOP", "ABOVE", "BELOW", "AUTO"]
+    },
+    "SmoTie": {
+      "description": "ties between the pitches of two notes",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTie" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "invert": { "type": "boolean", "default": false },
+        "lines": {
+          "description": "which pitch of the first note is tied to which pitch of the second",
+          "type": "array",
+          "items": {
             "type": "object",
-            "additionalProperties": {
-              "$ref": "#/definitions/measureModifierSchema/SmoTimeSignature"
-            }
-          },
-          "tempo": {
-            "type": "object",
-            "additionaProperties": {
-              "$ref": "#/definitions/measureModifierSchema/SmoTempoText"
-            }
+            "properties": {
+              "from": { "type": "integer", "minimum": 0 },
+              "to": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["from", "to"]
           }
+        },
+        "cp1": { "description": "control point", "type": "integer", "default": 8 },
+        "cp2": { "description": "control point", "type": "integer", "default": 12 },
+        "first_x_shift": { "type": "integer", "default": -5 },
+        "last_x_shift": { "type": "integer", "default": 5 },
+        "y_shift": { "type": "integer", "default": 7 },
+        "tie_spacing": { "type": "integer", "default": 0 }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SmoStaffHairpin": {
+      "description": "crescendo or decrescendo",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoStaffHairpin" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "xOffsetLeft": { "type": "integer", "default": -2 },
+        "xOffsetRight": { "type": "integer", "default": 0 },
+        "yOffset": { "type": "integer", "default": -50 },
+        "height": { "description": "how wide the open end is", "type": "number", "default": 10 },
+        "position": { "enum": ["LEFT", "RIGHT", "ABOVE", "BELOW"], "default": "BELOW" },
+        "hairpinType": { "enum": ["CRESCENDO", "DECRESCENDO"], "default": "CRESCENDO" }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SmoStaffTextBracket": {
+      "description": "text with a line over some notes, such as 8va, ritard or cresc.",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoStaffTextBracket" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "line": { "type": "integer", "default": 1 },
+        "position": { "enum": ["TOP", "BOTTOM"], "default": "BOTTOM" },
+        "text": { "type": "string", "default": "" },
+        "superscript": { "type": "string", "default": "" }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SmoPedalMarking": {
+      "description": "a piano pedal marking",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoPedalMarking" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "startMark": { "description": "show the pedal-down mark", "type": "boolean", "default": true },
+        "releaseMark": { "description": "show the pedal-up mark", "type": "boolean", "default": true },
+        "bracket": { "description": "draw a bracket rather than marks", "type": "boolean", "default": true },
+        "depressText": { "type": "string", "default": "" },
+        "releaseText": { "type": "string", "default": "" },
+        "releases": { "description": "notes where the pedal is lifted and pressed again", "type": "array", "items": { "$ref": "#/$defs/SmoSelector" } }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SmoTabTie": {
+      "description": "a hammer-on, pull-off or slide in tablature",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTabTie" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "hammerType": { "enum": ["None", "Hammeron", "Pulloff"], "default": "None" },
+        "slideType": { "enum": ["None", "SlideUp", "SlideDown"], "default": "None" },
+        "isTap": { "type": "boolean", "default": false },
+        "text": { "type": "string", "default": "" }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+
+    "SmoMeasure": {
+      "description": "one measure of one staff",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoMeasure" },
+        "measureNumber": { "$ref": "#/$defs/MeasureNumber" },
+        "clef": { "$ref": "#/$defs/Clef", "default": "treble" },
+        "lines": { "description": "lines in the staff", "type": "integer", "minimum": 1, "default": 5 },
+        "transposeIndex": { "description": "transposition in half steps, from the instrument", "type": "integer", "default": 0 },
+        "repeatSymbol": { "description": "show a measure-repeat sign instead of the notes", "type": "boolean", "default": false },
+        "repeatCount": { "description": "measures the repeat sign stands for", "type": "integer", "minimum": 0, "default": 0 },
+        "voices": { "type": "array", "items": { "$ref": "#/$defs/SmoVoice" } },
+        "tupletTrees": { "type": "array", "items": { "$ref": "#/$defs/SmoTupletTree" } },
+        "modifiers": {
+          "description": "barlines, repeat signs, endings, text, rehearsal marks and beam groups",
+          "type": "array",
+          "items": { "$ref": "#/$defs/MeasureModifier" }
+        },
+        "keySignature": { "description": "in a full score this is in columnAttributeMap; measures copied on their own have it here", "type": "string" },
+        "timeSignature": { "$ref": "#/$defs/SmoTimeSignature" },
+        "tempo": { "$ref": "#/$defs/SmoTempo" }
+      },
+      "required": ["measureNumber", "voices"]
+    },
+    "SmoVoice": {
+      "description": "the notes of one voice of a measure",
+      "type": "object",
+      "properties": {
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/SmoNote" } }
+      },
+      "required": ["notes"]
+    },
+    "SmoTupletTree": {
+      "description": "a tuplet and the tuplets inside it",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTupletTree" },
+        "tuplet": { "$ref": "#/$defs/SmoTuplet" }
+      },
+      "required": ["tuplet"]
+    },
+    "SmoTuplet": {
+      "description": "a triplet or other tuplet: the notes from startIndex to endIndex of a voice, played in totalTicks",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTuplet" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "numNotes": { "type": "integer", "minimum": 1, "default": 3 },
+        "stemTicks": { "description": "the note value shown, e.g. 2048 for eighth-note triplets", "type": "number", "default": 2048 },
+        "totalTicks": { "description": "the time the tuplet takes", "type": "number", "default": 4096 },
+        "startIndex": { "type": "integer", "minimum": 0, "default": 0 },
+        "endIndex": { "type": "integer", "minimum": 0, "default": 0 },
+        "voice": { "type": "integer", "minimum": 0, "default": 0 },
+        "ratioed": { "description": "show the ratio, e.g. 3:2", "type": "boolean", "default": false },
+        "bracketed": { "type": "boolean", "default": true },
+        "childrenTuplets": { "description": "tuplets inside this one", "type": "array", "items": { "$ref": "#/$defs/SmoTuplet" } }
+      },
+      "required": ["ctor", "attrs"]
+    },
+
+    "MeasureModifier": {
+      "description": "a measure modifier, by its class",
+      "type": "object",
+      "properties": {
+        "ctor": { "enum": ["SmoBarline", "SmoRepeatSymbol", "SmoVolta", "SmoMeasureText", "SmoRehearsalMark", "SmoBeamPreferences"] }
+      },
+      "required": ["ctor"],
+      "allOf": [
+        { "if": { "properties": { "ctor": { "const": "SmoBarline" } } }, "then": { "$ref": "#/$defs/SmoBarline" } },
+        { "if": { "properties": { "ctor": { "const": "SmoRepeatSymbol" } } }, "then": { "$ref": "#/$defs/SmoRepeatSymbol" } },
+        { "if": { "properties": { "ctor": { "const": "SmoVolta" } } }, "then": { "$ref": "#/$defs/SmoVolta" } },
+        { "if": { "properties": { "ctor": { "const": "SmoMeasureText" } } }, "then": { "$ref": "#/$defs/SmoMeasureText" } },
+        { "if": { "properties": { "ctor": { "const": "SmoRehearsalMark" } } }, "then": { "$ref": "#/$defs/SmoRehearsalMark" } },
+        { "if": { "properties": { "ctor": { "const": "SmoBeamPreferences" } } }, "then": { "$ref": "#/$defs/SmoBeamPreferences" } }
+      ]
+    },
+    "MeasurePosition": {
+      "enum": ["start", "end"]
+    },
+    "SmoBarline": {
+      "description": "the barline at the start or end of a measure; a single barline is the default and isn't saved",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoBarline" },
+        "position": { "$ref": "#/$defs/MeasurePosition", "default": "end" },
+        "barline": { "enum": ["singleBar", "doubleBar", "endBar", "startRepeat", "endRepeat", "noBar"], "default": "singleBar" },
+        "repeatBracket": { "enum": ["none", "straight", "curved"], "default": "none" }
+      },
+      "required": ["ctor"]
+    },
+    "SmoRepeatSymbol": {
+      "description": "coda, segno, D.C., D.S., Fine and similar",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoRepeatSymbol" },
+        "symbol": { "enum": ["None", "Coda", "Segno", "ToCoda", "DcAlCoda", "DcAlFine", "DsAlCoda", "DsAlFine", "Fine"], "default": "Coda" },
+        "position": { "$ref": "#/$defs/MeasurePosition", "default": "end" },
+        "xOffset": { "type": "integer", "default": 0 },
+        "yOffset": { "type": "integer", "default": 30 }
+      },
+      "required": ["ctor"]
+    },
+    "SmoVolta": {
+      "description": "a first, second or later ending",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoVolta" },
+        "startBar": { "type": "integer", "default": 1 },
+        "endBar": { "type": "integer", "default": 1 },
+        "endingId": { "description": "the same for each measure of one ending", "type": "string" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "xOffsetStart": { "type": "integer", "default": 0 },
+        "xOffsetEnd": { "type": "integer", "default": 0 },
+        "yOffset": { "type": "integer", "default": 20 },
+        "number": { "description": "which ending", "type": "integer", "minimum": 1, "default": 1 }
+      },
+      "required": ["ctor"]
+    },
+    "SmoMeasureText": {
+      "description": "text attached to a measure",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoMeasureText" },
+        "position": { "enum": ["above", "below", "left", "right", "none"], "default": "above" },
+        "justification": { "enum": ["left", "right", "center"], "default": "center" },
+        "fontInfo": { "$ref": "#/$defs/FontInfo" },
+        "text": { "type": "string", "default": "Smo" },
+        "adjustX": { "type": "integer", "default": 0 },
+        "adjustY": { "type": "integer", "default": 0 }
+      },
+      "required": ["ctor"]
+    },
+    "SmoRehearsalMark": {
+      "description": "a rehearsal mark: letters or numbers that count up, or the measure number",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoRehearsalMark" },
+        "cardinality": { "enum": ["capitals", "lowerCase", "numbers", "measureNumber"], "default": "capitals" },
+        "symbol": { "type": "string", "default": "A" },
+        "position": { "enum": ["above", "below", "left", "right"], "default": "above" },
+        "increment": { "description": "the next mark continues the sequence", "type": "boolean", "default": true }
+      },
+      "required": ["ctor"]
+    },
+    "SmoBeamPreferences": {
+      "description": "beam grouping for one measure, for compound or irregular meters.  A measure without one beams by the score default",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoBeamPreferences" },
+        "groups": {
+          "description": "the longest beam group, in eighth notes (sixteenth notes in x/16 time), for each beam group in turn.  The list starts over if the measure has more groups",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer", "minimum": 1, "maximum": 4 }
         }
-      }
+      },
+      "required": ["ctor", "groups"]
+    },
+    "SmoTempo": {
+      "description": "the tempo, and how it is shown",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTempo" },
+        "tempoMode": { "description": "show a metronome mark, a tempo word, or custom text with a metronome mark", "enum": ["duration", "text", "custom"], "default": "duration" },
+        "bpm": { "type": "number", "default": 120 },
+        "beatDuration": { "description": "ticks in a beat", "type": "integer", "default": 4096 },
+        "tempoText": { "type": "string", "default": "Allegro" },
+        "customText": { "type": "string", "default": "" },
+        "yOffset": { "type": "integer", "default": 0 },
+        "display": { "description": "show the tempo; otherwise it only affects playback", "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
+    },
+    "TimeSignatureTime": {
+      "description": "beats and beat note of one part of a time signature",
+      "type": "object",
+      "properties": {
+        "actualBeats": { "type": "integer", "minimum": 1, "default": 4 },
+        "beatDuration": { "description": "the note that gets a beat: 4 for a quarter note", "type": "integer", "minimum": 1, "default": 4 }
+      },
+      "required": ["actualBeats", "beatDuration"]
+    },
+    "SmoTimeSignature": {
+      "description": "the length of measures, and how the time signature is shown",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTimeSignature" },
+        "times": { "description": "more than one for compound signatures such as 3/8+2/4", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/TimeSignatureTime" } },
+        "useSymbol": { "description": "common or cut time symbol", "type": "boolean", "default": false },
+        "display": { "type": "boolean", "default": true },
+        "displayString": { "description": "shown instead of the actual time signature, for pickups: n/n or n/n+n/n", "type": "string", "default": "" }
+      },
+      "required": ["ctor"]
+    },
+
+    "SmoNote": {
+      "description": "a note, chord or rest",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoNote" },
+        "noteType": { "description": "n note, r rest, / slash", "enum": ["n", "r", "/"], "default": "n" },
+        "noteHead": { "description": "a VexFlow notehead code; empty for the normal head", "type": "string", "default": "n" },
+        "clef": { "$ref": "#/$defs/Clef", "default": "treble" },
+        "ticks": { "$ref": "#/$defs/Ticks" },
+        "stemTicks": { "description": "the note value shown, which differs from ticks in a tuplet", "type": "number", "default": 4096 },
+        "pitches": { "type": "array", "items": { "$ref": "#/$defs/Pitch" } },
+        "isCue": { "description": "small and not played", "type": "boolean", "default": false },
+        "hidden": { "description": "takes its time but isn't shown", "type": "boolean", "default": false },
+        "beamBeats": { "description": "ticks in a beam group", "type": "integer", "default": 4096 },
+        "beamState": { "description": "beam automatically, keep the beam going, end the beam here, or break the secondary beams", "enum": ["auto", "continue", "end", "secondary"], "default": "auto" },
+        "flagState": { "description": "stem direction", "$ref": "#/$defs/FlagState", "default": "auto" },
+        "tupletId": { "description": "the id of the tuplet the note is in", "type": "string" },
+        "textModifiers": { "description": "lyrics, chord symbols, annotations and dynamics", "type": "array", "items": { "$ref": "#/$defs/NoteTextModifier" } },
+        "articulations": { "type": "array", "items": { "$ref": "#/$defs/SmoArticulation" } },
+        "ornaments": { "type": "array", "items": { "$ref": "#/$defs/SmoOrnament" } },
+        "graceNotes": { "type": "array", "items": { "$ref": "#/$defs/SmoGraceNote" } },
+        "tones": { "description": "microtones", "type": "array", "items": { "$ref": "#/$defs/SmoMicrotone" } },
+        "arpeggio": { "$ref": "#/$defs/SmoArpeggio" },
+        "clefNote": { "description": "the clef changes before this note", "$ref": "#/$defs/SmoClefChange" },
+        "tabNote": { "$ref": "#/$defs/SmoTabNote" }
+      },
+      "required": ["ctor"]
+    },
+    "FlagState": {
+      "enum": ["auto", "up", "down"]
+    },
+    "NoteTextModifier": {
+      "description": "text on a note, by its class",
+      "type": "object",
+      "properties": {
+        "ctor": { "enum": ["SmoLyric", "SmoDynamicText"] }
+      },
+      "required": ["ctor"],
+      "allOf": [
+        { "if": { "properties": { "ctor": { "const": "SmoLyric" } } }, "then": { "$ref": "#/$defs/SmoLyric" } },
+        { "if": { "properties": { "ctor": { "const": "SmoDynamicText" } } }, "then": { "$ref": "#/$defs/SmoDynamicText" } }
+      ]
+    },
+    "SmoLyric": {
+      "description": "a lyric, chord symbol or annotation, as given by parser",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoLyric" },
+        "parser": { "enum": ["lyric", "annotation", "chord"], "default": "lyric" },
+        "text": { "type": "string" },
+        "endChar": { "type": "string", "default": "" },
+        "verse": { "description": "the verse of a lyric, or the line of an annotation or chord", "type": "integer", "minimum": 0, "default": 0 },
+        "fontInfo": { "$ref": "#/$defs/FontInfo" },
+        "fill": { "type": "string", "default": "black" },
+        "classes": { "type": "string", "default": "score-text" },
+        "translateX": { "type": "integer", "default": 0 },
+        "translateY": { "type": "integer", "default": 0 },
+        "verticalJustify": { "description": "annotations: above (TOP) or below (BOTTOM) the note", "enum": ["TOP", "BOTTOM"], "default": "TOP" },
+        "adjustNoteWidthLyric": { "description": "make room for a lyric's width", "type": "boolean", "default": true },
+        "adjustNoteWidthChord": { "description": "make room for a chord symbol's width", "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
+    },
+    "SmoDynamicText": {
+      "description": "a dynamic marking such as mf",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoDynamicText" },
+        "text": { "type": "string", "default": "mp" },
+        "xOffset": { "type": "integer", "default": 0 },
+        "yOffsetLine": { "description": "staff line the marking is placed at", "type": "integer", "default": 11 },
+        "yOffsetPixels": { "type": "integer", "default": 0 },
+        "fontSize": { "type": "number" }
+      },
+      "required": ["ctor"]
+    },
+    "SmoArticulation": {
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoArticulation" },
+        "articulation": { "enum": ["accent", "staccato", "marcato", "tenuto", "upStroke", "downStroke", "pizzicato", "bowUp", "bowDown", "fermata"], "default": "accent" },
+        "position": { "$ref": "#/$defs/ModifierPosition", "default": "above" }
+      },
+      "required": ["ctor"]
+    },
+    "ModifierPosition": {
+      "enum": ["above", "below", "auto"]
+    },
+    "SmoOrnament": {
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoOrnament" },
+        "ornament": {
+          "enum": ["mordent", "mordent_inverted", "turn", "turn_inverted", "tr", "upprall", "prallup", "pralldown", "upmordent", "downmordent", "caesura", "lineprall", "prallprall", "scoop", "fall", "fallLong", "breath", "doit", "doitLong", "flip", "smear", "bend", "plungerClosed", "plungerOpen"],
+          "default": "mordent"
+        },
+        "position": { "$ref": "#/$defs/ModifierPosition", "default": "auto" },
+        "offset": { "description": "on the note or after it", "enum": ["on", "after"], "default": "on" }
+      },
+      "required": ["ctor"]
+    },
+    "SmoGraceNote": {
+      "description": "a grace note before a note",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoGraceNote" },
+        "noteType": { "enum": ["n", "r", "/"], "default": "n" },
+        "pitches": { "type": "array", "items": { "$ref": "#/$defs/Pitch" } },
+        "ticks": { "$ref": "#/$defs/Ticks" },
+        "flagState": { "$ref": "#/$defs/FlagState", "default": "auto" },
+        "beamBeats": { "type": "integer", "default": 4096 },
+        "endBeam": { "type": "boolean", "default": false },
+        "clef": { "$ref": "#/$defs/Clef", "default": "treble" },
+        "slash": { "description": "acciaccatura", "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
+    },
+    "SmoMicrotone": {
+      "description": "a microtone on one pitch of a note",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoMicrotone" },
+        "tone": { "enum": ["flat75sz", "flat25sz", "flat25ar", "flat125ar", "sharp75", "sharp125", "sharp25", "sori", "koron"], "default": "flat25sz" },
+        "pitch": { "description": "index of the pitch", "type": "integer", "minimum": 0, "default": 0 }
+      },
+      "required": ["ctor"]
+    },
+    "SmoArpeggio": {
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoArpeggio" },
+        "type": { "enum": ["directionless", "rasquedo_up", "rasquedo_down", "roll_up", "roll_down", "brush_up", "brush_down", "none"] }
+      },
+      "required": ["ctor"]
+    },
+    "SmoClefChange": {
+      "description": "a clef change before a note",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoClefChange" },
+        "clef": { "$ref": "#/$defs/Clef", "default": "treble" }
+      },
+      "required": ["ctor", "clef"]
+    },
+    "SmoTabNote": {
+      "description": "the strings and frets of a note in tablature, when set by the user",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoTabNote" },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "string": { "description": "1 is the highest string", "type": "integer", "minimum": 1 },
+              "fret": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["string", "fret"]
+          }
+        },
+        "noteId": { "type": "string", "default": "" },
+        "isAssigned": { "type": "boolean", "default": false },
+        "noteHead": { "enum": ["number", "x"], "default": "number" },
+        "flagState": { "enum": ["None", "Up", "Down"], "default": "None" },
+        "flagThrough": { "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
     }
   }
 }
