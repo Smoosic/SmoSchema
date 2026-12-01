@@ -412,6 +412,7 @@
         "numLines": { "type": "integer", "minimum": 1, "default": 6 },
         "showStems": { "type": "boolean", "default": true },
         "allMeasures": { "description": "one tab staff for the whole score", "type": "boolean", "default": true },
+        "hideMusicStave": { "description": "hide the music stave above the tab stave: faint on screen, not printed", "type": "boolean", "default": false },
         "stringPitches": { "description": "the pitch of each string, highest first", "type": "array", "items": { "$ref": "#/$defs/Pitch" } }
       },
       "required": ["ctor"]
@@ -421,7 +422,7 @@
       "description": "a staff modifier, by its class",
       "type": "object",
       "properties": {
-        "ctor": { "enum": ["SmoSlur", "SmoTie", "SmoStaffHairpin", "SmoStaffTextBracket", "SmoPedalMarking", "SmoTabTie"] }
+        "ctor": { "enum": ["SmoSlur", "SmoTie", "SmoStaffHairpin", "SmoStaffTextBracket", "SmoPedalMarking", "SmoTabTie", "SmoVibrato"] }
       },
       "required": ["ctor"],
       "allOf": [
@@ -430,7 +431,8 @@
         { "if": { "properties": { "ctor": { "const": "SmoStaffHairpin" } } }, "then": { "$ref": "#/$defs/SmoStaffHairpin" } },
         { "if": { "properties": { "ctor": { "const": "SmoStaffTextBracket" } } }, "then": { "$ref": "#/$defs/SmoStaffTextBracket" } },
         { "if": { "properties": { "ctor": { "const": "SmoPedalMarking" } } }, "then": { "$ref": "#/$defs/SmoPedalMarking" } },
-        { "if": { "properties": { "ctor": { "const": "SmoTabTie" } } }, "then": { "$ref": "#/$defs/SmoTabTie" } }
+        { "if": { "properties": { "ctor": { "const": "SmoTabTie" } } }, "then": { "$ref": "#/$defs/SmoTabTie" } },
+        { "if": { "properties": { "ctor": { "const": "SmoVibrato" } } }, "then": { "$ref": "#/$defs/SmoVibrato" } }
       ]
     },
     "SmoSlur": {
@@ -539,7 +541,7 @@
       "required": ["ctor", "startSelector", "endSelector"]
     },
     "SmoTabTie": {
-      "description": "a hammer-on, pull-off or slide in tablature",
+      "description": "a hammer-on, pull-off, slide or tap between two adjacent notes, drawn on the tab stave.  A tap is a pull-off with isTap set",
       "type": "object",
       "properties": {
         "ctor": { "const": "SmoTabTie" },
@@ -550,6 +552,18 @@
         "slideType": { "enum": ["None", "SlideUp", "SlideDown"], "default": "None" },
         "isTap": { "type": "boolean", "default": false },
         "text": { "type": "string", "default": "" }
+      },
+      "required": ["ctor", "startSelector", "endSelector"]
+    },
+    "SmoVibrato": {
+      "description": "a vibrato line over a range of notes, drawn above the staff and above its tab stave",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoVibrato" },
+        "attrs": { "$ref": "#/$defs/SmoAttrs" },
+        "startSelector": { "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "harsh": { "description": "a harsh, sharp-cornered wave", "type": "boolean", "default": false }
       },
       "required": ["ctor", "startSelector", "endSelector"]
     },
@@ -774,7 +788,9 @@
         "tones": { "description": "microtones", "type": "array", "items": { "$ref": "#/$defs/SmoMicrotone" } },
         "arpeggio": { "$ref": "#/$defs/SmoArpeggio" },
         "clefNote": { "description": "the clef changes before this note", "$ref": "#/$defs/SmoClefChange" },
-        "tabNote": { "$ref": "#/$defs/SmoTabNote" }
+        "tabNote": { "$ref": "#/$defs/SmoTabNote" },
+        "fretText": { "$ref": "#/$defs/SmoFretText" },
+        "bend": { "$ref": "#/$defs/SmoBend" }
       },
       "required": ["ctor"]
     },
@@ -915,6 +931,46 @@
         "noteHead": { "enum": ["number", "x"], "default": "number" },
         "flagState": { "enum": ["None", "Up", "Down"], "default": "None" },
         "flagThrough": { "type": "boolean", "default": false }
+      },
+      "required": ["ctor"]
+    },
+    "SmoFretText": {
+      "description": "text drawn on the tab stave instead of the fret number, by pitch position, such as x for a muted string",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoFretText" },
+        "texts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pitchIndex": { "description": "the pitch in the note, 0 for the lowest", "type": "integer", "minimum": 0 },
+              "text": { "type": "string", "minLength": 1 }
+            },
+            "required": ["pitchIndex", "text"]
+          },
+          "default": []
+        }
+      },
+      "required": ["ctor"]
+    },
+    "SmoBend": {
+      "description": "a guitar bend, drawn on the tab note: steps in order, each up or down with a label such as Full or 1/2",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoBend" },
+        "phrase": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["UP", "DOWN"] },
+              "text": { "type": "string" }
+            },
+            "required": ["type", "text"]
+          },
+          "default": []
+        }
       },
       "required": ["ctor"]
     }
