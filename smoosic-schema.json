@@ -441,8 +441,8 @@
       "properties": {
         "ctor": { "const": "SmoSlur" },
         "attrs": { "$ref": "#/$defs/SmoAttrs" },
-        "startSelector": { "$ref": "#/$defs/SmoSelector" },
-        "endSelector": { "$ref": "#/$defs/SmoSelector" },
+        "startSelector": { "description": "where the slur starts. A single pitches entry is the index of a grace note of that note, and the slur starts on the grace note; otherwise it starts on the note", "$ref": "#/$defs/SmoSelector" },
+        "endSelector": { "description": "where the slur ends. A single pitches entry is the index of a grace note of that note, and the slur ends on the grace note; otherwise it ends on the note", "$ref": "#/$defs/SmoSelector" },
         "spacing": { "description": "space between the notes and the curve", "type": "number", "default": 2 },
         "thickness": { "type": "number", "default": 2 },
         "xOffset": { "type": "integer", "default": 5 },
@@ -877,7 +877,8 @@
         "ticks": { "$ref": "#/$defs/Ticks" },
         "flagState": { "$ref": "#/$defs/FlagState", "default": "auto" },
         "beamBeats": { "type": "integer", "default": 4096 },
-        "endBeam": { "type": "boolean", "default": false },
+        "beamState": { "description": "beam automatically, keep the beam going, end the beam after this grace note, or break the secondary beams after it, as for a note", "enum": ["auto", "continue", "end", "secondary"], "default": "auto" },
+        "endBeam": { "description": "older scores: true ends the beam after this grace note. Read as beamState end; no longer written", "type": "boolean", "default": false },
         "clef": { "$ref": "#/$defs/Clef", "default": "treble" },
         "slash": { "description": "acciaccatura", "type": "boolean", "default": false }
       },
