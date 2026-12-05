@@ -790,7 +790,8 @@
         "clefNote": { "description": "the clef changes before this note", "$ref": "#/$defs/SmoClefChange" },
         "tabNote": { "$ref": "#/$defs/SmoTabNote" },
         "fretText": { "$ref": "#/$defs/SmoFretText" },
-        "bend": { "$ref": "#/$defs/SmoBend" }
+        "bend": { "$ref": "#/$defs/SmoBend" },
+        "fingering": { "$ref": "#/$defs/SmoFingering" }
       },
       "required": ["ctor"]
     },
@@ -863,7 +864,9 @@
           "default": "mordent"
         },
         "position": { "$ref": "#/$defs/ModifierPosition", "default": "auto" },
-        "offset": { "description": "on the note or after it", "enum": ["on", "after"], "default": "on" }
+        "offset": { "description": "on the note or after it; after draws the ornament delayed", "enum": ["on", "after"], "default": "on" },
+        "accidentalAbove": { "description": "trills, mordents and turns: the accidental drawn above the ornament, empty for none", "$ref": "#/$defs/OrnamentAccidental", "default": "" },
+        "accidentalBelow": { "description": "trills, mordents and turns: the accidental drawn below the ornament, empty for none", "$ref": "#/$defs/OrnamentAccidental", "default": "" }
       },
       "required": ["ctor"]
     },
@@ -949,6 +952,37 @@
               "text": { "type": "string", "minLength": 1 }
             },
             "required": ["pitchIndex", "text"]
+          },
+          "default": []
+        }
+      },
+      "required": ["ctor"]
+    },
+    "OrnamentAccidental": {
+      "enum": ["", "#", "b", "n", "##", "bb"]
+    },
+    "FingeringPosition": {
+      "description": "where a finger or string number is drawn; auto is above, or below for a finger number in a lower voice",
+      "enum": ["auto", "above", "below", "left", "right"]
+    },
+    "SmoFingering": {
+      "description": "finger numbers and string numbers on the pitches of a note",
+      "type": "object",
+      "properties": {
+        "ctor": { "const": "SmoFingering" },
+        "entries": {
+          "description": "one entry per pitch that has a finger or string number, in pitch order",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pitchIndex": { "description": "the pitch in the note, 0 for the lowest", "type": "integer", "minimum": 0 },
+              "finger": { "description": "the finger number, T for the thumb, empty for none", "enum": ["", "0", "1", "2", "3", "4", "5", "T"], "default": "" },
+              "fingerPosition": { "$ref": "#/$defs/FingeringPosition", "default": "auto" },
+              "stringNumber": { "description": "the string number, drawn circled; 0 for none", "type": "integer", "minimum": 0, "maximum": 8, "default": 0 },
+              "stringPosition": { "$ref": "#/$defs/FingeringPosition", "default": "auto" }
+            },
+            "required": ["pitchIndex"]
           },
           "default": []
         }

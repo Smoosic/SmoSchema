@@ -1,6 +1,6 @@
 {
   "name": "smoschema",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "JSON schema for SMO (Serializable Music Objects), the file format of Smoosic, with a validator",
   "author": "Aaron Newman aarondnewman@gmail.com",
   "license": "MIT",
