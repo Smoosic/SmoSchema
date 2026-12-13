@@ -397,7 +397,8 @@
         "midiInstrument": { "type": "integer", "default": 1 },
         "midichannel": { "type": "integer", "default": 0 },
         "midiport": { "type": "integer", "default": 0 },
-        "usePercussionNoteheads": { "type": "boolean", "default": false }
+        "usePercussionNoteheads": { "type": "boolean", "default": false },
+        "enharmonicKey": { "description": "use the other name of a transposed part key in C#/Db or F#/Gb: Db rather than C#, or the opposite", "type": "boolean", "default": false }
       },
       "required": ["ctor"]
     },
