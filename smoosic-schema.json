@@ -79,7 +79,8 @@
       "required": ["letter", "octave"]
     },
     "Clef": {
-      "enum": ["treble", "bass", "tenor", "alto", "soprano", "percussion", "mezzo-soprano", "baritone-c", "baritone-f", "subbass", "french"]
+      "description": "vocal-tenor is a treble clef with an 8 below, sounding an octave lower",
+      "enum": ["treble", "bass", "tenor", "alto", "soprano", "percussion", "mezzo-soprano", "baritone-c", "baritone-f", "subbass", "french", "vocal-tenor"]
     },
     "FontInfo": {
       "description": "the font of a single text",
